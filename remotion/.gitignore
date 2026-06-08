@@ -1,0 +1,4 @@
+node_modules/
+out/
+# Keep placeholder audio stubs but ignore real large binaries added later
+# public/*.mp3  ← uncomment this line after you've committed the stubs
