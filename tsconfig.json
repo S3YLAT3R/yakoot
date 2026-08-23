@@ -21,5 +21,9 @@
     "paths": { "@/*": ["./*"] }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules"]
+  // `remotion/` is an independent sub-project with its own tsconfig.json and its
+  // own dependency tree (installed via npm, not this workspace's pnpm). Without
+  // this exclusion the root `**/*.tsx` glob pulls its files in and typecheck
+  // fails on modules that were never installed here.
+  "exclude": ["node_modules", "remotion"]
 }

@@ -127,3 +127,37 @@ pnpm dlx supabase gen types typescript --project-id <id> > lib/types/database.ts
 Row-level security scopes it. A belt-and-braces filter would obscure the fact
 that the database is what enforces isolation, and would rot the first time
 somebody forgot it on a new query. The isolation test is what backs this.
+
+---
+
+## Post-merge maintenance
+
+### D-013 · `remotion/` excluded from the root tsconfig
+Merging PR #2 (Milestone 0) and PR #1 (an unrelated Remotion explainer video)
+into `master` broke `pnpm typecheck`. Neither change is at fault on its own:
+Milestone 0 introduced the `typecheck` script with a root `include` of
+`**/*.tsx`, and PR #1 added `remotion/`, an independent sub-project with its own
+`tsconfig.json` and its own dependency tree installed via npm rather than this
+workspace's pnpm. The root glob then tried to check files whose modules were
+never installed here, producing 14 errors.
+
+Excluded `remotion` from the root `tsconfig.json` rather than installing its
+dependencies into this workspace or widening the root config: it is a separate
+project that already carries its own configuration, and the two trees should
+stay independent.
+
+### D-014 · Bootstrap org is a checked-in seed script, not a migration
+`supabase/seed/001_bootstrap_org.sql` creates the first organisation, links a
+login to it as owner, and adds two demo clients. It is deliberately a seed rather
+than a migration: it is environment-specific (it needs *your* email), it is not
+part of the schema, and it should not run automatically on every deploy.
+
+It looks the user up in `auth.users` by email rather than taking a pasted UUID,
+because Supabase Auth owns account creation — a password hash and an identities
+row have to exist, which plain SQL cannot correctly fabricate. So the login is
+created first (dashboard or app signup), and the seed adopts it.
+
+Re-runnable: it reuses an org the user already belongs to and relies on the
+`unique (org_id, primary_domain)` constraint for the demo clients. Verified
+against a fresh database — first run seeds, second run is a no-op, and an
+unknown email raises a named error rather than failing silently.

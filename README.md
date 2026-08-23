@@ -65,6 +65,7 @@ lib/supabase/           Per-request Supabase clients (server, browser, middlewar
 lib/auth/               Session and membership resolution
 lib/types/database.ts   Database types (regenerate with `supabase gen types`)
 supabase/migrations/    Migrations, applied in filename order
+supabase/seed/          One-off bootstrap SQL (org + owner + demo clients)
 supabase/local/         Local-only Supabase auth shim for the test harness
 tests/rls/              Row-level-security acceptance tests
 scripts/                Developer scripts
