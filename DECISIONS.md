@@ -145,3 +145,19 @@ Excluded `remotion` from the root `tsconfig.json` rather than installing its
 dependencies into this workspace or widening the root config: it is a separate
 project that already carries its own configuration, and the two trees should
 stay independent.
+
+### D-014 · Bootstrap org is a checked-in seed script, not a migration
+`supabase/seed/001_bootstrap_org.sql` creates the first organisation, links a
+login to it as owner, and adds two demo clients. It is deliberately a seed rather
+than a migration: it is environment-specific (it needs *your* email), it is not
+part of the schema, and it should not run automatically on every deploy.
+
+It looks the user up in `auth.users` by email rather than taking a pasted UUID,
+because Supabase Auth owns account creation — a password hash and an identities
+row have to exist, which plain SQL cannot correctly fabricate. So the login is
+created first (dashboard or app signup), and the seed adopts it.
+
+Re-runnable: it reuses an org the user already belongs to and relies on the
+`unique (org_id, primary_domain)` constraint for the demo clients. Verified
+against a fresh database — first run seeds, second run is a no-op, and an
+unknown email raises a named error rather than failing silently.
