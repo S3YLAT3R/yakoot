@@ -127,3 +127,21 @@ pnpm dlx supabase gen types typescript --project-id <id> > lib/types/database.ts
 Row-level security scopes it. A belt-and-braces filter would obscure the fact
 that the database is what enforces isolation, and would rot the first time
 somebody forgot it on a new query. The isolation test is what backs this.
+
+---
+
+## Post-merge maintenance
+
+### D-013 · `remotion/` excluded from the root tsconfig
+Merging PR #2 (Milestone 0) and PR #1 (an unrelated Remotion explainer video)
+into `master` broke `pnpm typecheck`. Neither change is at fault on its own:
+Milestone 0 introduced the `typecheck` script with a root `include` of
+`**/*.tsx`, and PR #1 added `remotion/`, an independent sub-project with its own
+`tsconfig.json` and its own dependency tree installed via npm rather than this
+workspace's pnpm. The root glob then tried to check files whose modules were
+never installed here, producing 14 errors.
+
+Excluded `remotion` from the root `tsconfig.json` rather than installing its
+dependencies into this workspace or widening the root config: it is a separate
+project that already carries its own configuration, and the two trees should
+stay independent.
